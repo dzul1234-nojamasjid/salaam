@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="green">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Salaam Companion — SG ↔ BD & Mosque Handyman Hub</title>
+<style>
+  :root {
+    --bg: #071f17;
+    --surface: #0d2e23;
+    --surface-2: #143d30;
+    --border: #215946;
+    --text: #ecf7f2;
+    --muted: #9ec4b5;
+    --accent: #eab308;
+    --accent-text: #0b1c15;
+    --badge-new: #38bdf8;
+    --badge-out: #f59e0b;
+    --badge-done: #22c55e;
+    --danger: #ef4444;
+  }
+  [data-theme="dim"] {
+    --bg: #181a1f;
+    --surface: #22252c;
+    --surface-2: #2c303a;
+    --border: #3d4352;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-text: #0f172a;
+  }
+  [data-theme="blue"] {
+    --bg: #081529;
+    --surface: #0f2342;
+    --surface-2: #16325c;
+    --border: #254b85;
+    --text: #eff6ff;
+    --muted: #93c5fd;
+    --accent: #fbbf24;
+    --accent-text: #081529;
+  }
+  [data-theme="maroon"] {
+    --bg: #22090e;
+    --surface: #330f17;
+    --surface-2: #471621;
+    --border: #6e2435;
+    --text: #fff1f2;
+    --muted: #fda4af;
+    --accent: #facc15;
+    --accent-text: #22090e;
+  }
+  [data-theme="light"] {
+    --bg: #f4f6f4;
+    --surface: #ffffff;
+    --surface-2: #eef2ef;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0f766e;
+    --accent-text: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 36px; transition: background 0.2s, color 0.2s; }
+
+  /* Header & Controls */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-top {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand h1 { font-size: 1.15rem; font-weight: 700; color: var(--accent); }
+  .brand p { font-size: 0.78rem; color: var(--muted); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  button, select, input, textarea {
+    font-size: 0.88rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 7px 10px;
+  }
+  button { cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; }
+  button:hover { filter: brightness(1.1); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+  button.wa-btn { background: #16a34a; color: #fff; border-color: #16a34a; }
+
+  /* Navigation Tabs */
+  .nav-tabs {
+    max-width: 1100px;
+    margin: 12px auto 0;
+    padding: 0 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .tab-btn {
+    justify-content: center;
+    padding: 10px 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+
+  main { max-width: 1100px; margin: 14px auto; padding: 0 12px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card h2 { font-size: 1rem; margin-bottom: 10px; color: var(--accent); display: flex; align-items: center; justify-content: space-between; }
+
+  /* Clocks */
+  .clock-box { text-align: center; padding: 14px; background: var(--surface-2); border-radius: 10px; border: 1px solid var(--border); }
+  .clock-city { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+  .clock-time { font-size: 1.9rem; font-weight: 800; letter-spacing: 1px; margin: 4px 0; color: var(--accent); }
+  .clock-date { font-size: 0.82rem; color: var(--text); }
+  .call-hint { margin-top: 6px; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; display: inline-block; background: var(--surface); }
+
+  /* Prayer Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+
+  /* Countdowns */
+  .countdown-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .days-pill {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+
+  /* Work Log Form & Filter Pills */
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .filter-pill.active { background: var(--accent); color: var(--accent-text); }
+
+  .task-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 10px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #09131a;
+  }
+  .badge.New { background: var(--badge-new); }
+  .badge.Outstanding { background: var(--badge-out); }
+  .badge.Completed { background: var(--badge-done); }
+
+  .task-photo {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .task-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* Parts Stock */
+  .part-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+  .low-stock { border-color: var(--danger); }
+
+  /* Modals */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 60;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 18px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .help-step { margin-bottom: 10px; padding: 9px; background: var(--surface-2); border-radius: 8px; font-size: 0.88rem; line-height: 1.45; }
+
+  /* Print-to-PDF Horizontal Layout */
+  #print-report { display: none; }
+  @media print {
+    @page { size: landscape; margin: 10mm; }
+    body { background: #fff !important; color: #000 !important; padding: 0; }
+    header, .nav-tabs, main, .modal-backdrop, footer { display: none !important; }
+    #print-report { display: block !important; color: #000; }
+    #print-report h1 { font-size: 16pt; margin-bottom: 4px; }
+    #print-report p { font-size: 9pt; margin-bottom: 10px; }
+    #print-report table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    #print-report th, #print-report td { border: 1px solid #444; padding: 5px; vertical-align: top; color: #000; }
+    #print-report img { max-width: 75px; max-height: 60px; object-fit: cover; }
+  }
+
+  footer {
+    max-width: 1100px;
+    margin: 20px auto 0;
+    padding: 10px 14px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1 data-i18n="appTitle">Mosque & Home Companion — Mr. Salaam</h1>
+      <p data-i18n="appSub">SG ↔ BD Time • Prayer • Maintenance Log • WhatsApp & PDF Report</p>
+    </div>
+    <div class="toolbar">
+      <select id="themeSelect" title="Theme">
+        <option value="green">Green (Default)</option>
+        <option value="dim">Dim</option>
+        <option value="blue">Dark Blue</option>
+        <option value="maroon">Dark Maroon</option>
+        <option value="light">Light Mode</option>
+      </select>
+      <button id="langToggle">বাংলা / EN</button>
+      <button onclick="openModal('qrModal')">QR</button>
+      <button onclick="printReport()" data-i18n="btnPrint">Print / PDF</button>
+      <button onclick="openModal('backupModal')" data-i18n="btnBackup">Backup</button>
+      <button class="primary" onclick="openModal('helpModal')">?</button>
+    </div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" data-tab="tab-home" data-i18n="tabHome">SG ↔ BD & Prayer</button>
+  <button class="tab-btn" data-tab="tab-work" data-i18n="tabWork">Work Tasks</button>
+  <button class="tab-btn" data-tab="tab-parts" data-i18n="tabParts">Parts & Keys</button>
+  <button class="tab-btn" data-tab="tab-notes" data-i18n="tabNotes">My Notes</button>
+</div>
+
+<main>
+  <!-- TAB 1: SG <-> BD CLOCK, PRAYER & ISLAMIC COUNTDOWN -->
+  <section id="tab-home" class="section active">
+    <div class="card">
+      <h2><span data-i18n="liveClockTitle">Live Time — Singapore & Bangladesh</span></h2>
+      <div class="grid-2">
+        <div class="clock-box">
+          <div class="clock-city" data-i18n="sgLabel">SINGAPORE (SGT • UTC+8)</div>
+          <div class="clock-time" id="sgTime">--:--:--</div>
+          <div class="clock-date" id="sgDate">--</div>
+          <div class="call-hint" id="sgCallHint">--</div>
+        </div>
+        <div class="clock-box">
+          <div class="clock-city" data-i18n="bdLabel">BANGLADESH (BST • UTC+6)</div>
+          <div class="clock-time" id="bdTime">--:--:--</div>
+          <div class="clock-date" id="bdDate">--</div>
+          <div class="call-hint" id="bdCallHint">--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>
+          <span data-i18n="prayerTitle">Daily Prayer Reference</span>
+          <select id="bdCitySelect" onchange="renderPrayers()">
+            <option value="0">Dhaka (ঢাকা)</option>
+            <option value="-6">Chattogram (চট্টগ্রাম)</option>
+            <option value="-7">Sylhet (সিলেট)</option>
+            <option value="-3">Cumilla (কুমিল্লা)</option>
+            <option value="6">Rajshahi (রাজশাহী)</option>
+            <option value="4">Khulna (খুলনা)</option>
+          </select>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thPrayer">Prayer</th>
+              <th data-i18n="thSG">Singapore</th>
+              <th data-i18n="thBD">Bangladesh</th>
+            </tr>
+          </thead>
+          <tbody id="prayerTableBody"></tbody>
+        </table>
+        <p style="font-size:0.75rem;color:var(--muted);margin-top:8px;" data-i18n="prayerNote">
+          * Reference schedule; verify exact Adhan with local mosque/MUIS timetable.
+        </p>
+      </div>
+
+      <div class="card">
+        <h2><span data-i18n="islamicTitle">Islamic Milestones & Countdown</span></h2>
+        <div id="countdownList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        <p style="font-size:0.75rem;color:var(--muted);margin-top:8px;" data-i18n="hijriNote">
+          * Dates follow Hijri astronomical estimates and may shift ±1 day upon moon sighting.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MOSQUE WORK TASKS (NEW / OUTSTANDING / COMPLETED + PHOTO + WHATSAPP) -->
+  <section id="tab-work" class="section">
+    <div class="card">
+      <h2><span data-i18n="addTaskTitle">Log Mosque Maintenance Task</span></h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label data-i18n="lblCategory">Work Category</label>
+          <select id="taskCategory">
+            <option value="Water Pipe / Plumbing">Water Pipe / Plumbing</option>
+            <option value="Lights / EXIT Light">Lights / EXIT Light</option>
+            <option value="Ceiling / Wall Fan">Ceiling / Wall Fan</option>
+            <option value="Cabinet Keys / Locks">Cabinet Keys / Locks</option>
+            <option value="Electrical Parts / Socket">Electrical Parts / Socket</option>
+            <option value="Metal Cabinet / Door">Metal Cabinet / Door</option>
+            <option value="General Maintenance">General Maintenance</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblLocation">Location / Area</label>
+          <input type="text" id="taskLocation" placeholder="e.g. Ablution Area, Level 2 Hall" />
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblStatus">Task Status</label>
+          <select id="taskStatus">
+            <option value="New">New Task</option>
+            <option value="Outstanding">Outstanding Task</option>
+            <option value="Completed">Completed Task</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label data-i18n="lblPhoto">Photo (Camera / Gallery)</label>
+          <input type="file" id="taskPhotoInput" accept="image/*" capture="environment" />
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label data-i18n="lblDetails">Work Details / Remarks</label>
+        <input type="text" id="taskNotes" placeholder="e.g. Replaced EXIT light battery & tested" />
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="primary" onclick="addTask()" data-i18n="btnSaveTask">+ Save Task</button>
+        <button onclick="printReport()" data-i18n="btnPrintJobs">Print / PDF Report</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span data-i18n="taskListTitle">Work Task List</span></h2>
+      <div class="filter-bar" id="statusFilters"></div>
+      <div id="taskListContainer"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SPARE PARTS & KEYS INVENTORY -->
+  <section id="tab-parts" class="section">
+    <div class="card">
+      <h2><span data-i18n="partsTitle">Spare Parts & Cabinet Keys Stock</span></h2>
+      <div class="form-grid" style="margin-bottom:12px;">
+        <input type="text" id="newPartName" placeholder="Item name (e.g. EXIT Light Battery, Fan Capacitor)" />
+        <input type="number" id="newPartQty" placeholder="Qty" value="5" min="0" />
+        <button class="primary" onclick="addPart()" data-i18n="btnAddPart">+ Add Item</button>
+      </div>
+      <div id="partsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PERSONAL & WORK NOTES -->
+  <section id="tab-notes" class="section">
+    <div class="card">
+      <h2>
+        <span data-i18n="notesTitle">My Notes & Reminders</span>
+        <span id="noteSavedBadge" style="font-size:0.78rem;color:var(--muted);">Saved</span>
+      </h2>
+      <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;" data-i18n="notesHint">
+        Write supervisor contact numbers, cabinet key codes, hardware items to buy, or daily reminders. Auto-saves on your device.
+      </p>
+      <textarea id="personalNotes" rows="12" style="width:100%;line-height:1.5;" placeholder="Write your notes here..."></textarea>
+    </div>
+  </section>
+</main>
+
+<!-- PRINTABLE HORIZONTAL REPORT (HIDDEN ON SCREEN, SHOWN ON PRINT/PDF) -->
+<div id="print-report">
+  <h1>Mosque Maintenance & Handyman Work Report — Mr. Salaam</h1>
+  <p id="printMeta"></p>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date & Time</th>
+        <th>Category</th>
+        <th>Location</th>
+        <th>Status</th>
+        <th>Work Details</th>
+        <th>Photo</th>
+      </tr>
+    </thead>
+    <tbody id="printTableBody"></tbody>
+  </table>
+</div>
+
+<!-- HELP (?) MODAL -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="color:var(--accent);" data-i18n="helpTitle">Help Guide (?) — How to Use This App</h3>
+      <button onclick="closeModal('helpModal')">✕</button>
+    </div>
+    <div id="helpContent"></div>
+  </div>
+</div>
+
+<!-- QR CODE MODAL -->
+<div class="modal-backdrop" id="qrModal">
+  <div class="modal-box" style="text-align:center;">
+    <div class="modal-header">
+      <h3 style="color:var(--accent);" data-i18n="qrTitle">Scan QR to Open on Handphone</h3>
+      <button onclick="closeModal('qrModal')">✕</button>
+    </div>
+    <p style="font-size:0.83rem;color:var(--muted);margin-bottom:10px;" data-i18n="qrDesc">
+      Scan this QR code with your phone camera or WhatsApp scanner to open this app anytime.
+    </p>
+    <div id="qrCanvasWrap" style="background:#fff;padding:12px;display:inline-block;border-radius:10px;">
+      <img id="qrImage" alt="App QR Code" width="200" height="200" />
+    </div>
+    <p id="qrUrlText" style="font-size:0.75rem;color:var(--muted);margin-top:8px;word-break:break-all;"></p>
+  </div>
+</div>
+
+<!-- BACKUP & RESTORE MODAL -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 style="color:var(--accent);" data-i18n="backupTitle">Backup & Restore Data</h3>
+      <button onclick="closeModal('backupModal')">✕</button>
+    </div>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;" data-i18n="backupDesc">
+      No login ID is needed. All tasks, photos, parts, and notes are stored safely on this device. Export a backup file regularly.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="primary" onclick="exportBackup()" data-i18n="btnDownloadBackup">Download Backup (.json)</button>
+      <div class="form-group">
+        <label data-i18n="lblRestoreFile">Restore from Backup File (Requires PIN)</label>
+        <input type="file" id="restoreFileInput" accept=".json" onchange="restoreBackup(event)" />
+      </div>
+      <hr style="border-color:var(--border);" />
+      <button class="danger" onclick="clearAllData()" data-i18n="btnResetAll">Reset All Data (Requires PIN)</button>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO LIGHTBOX MODAL -->
+<div class="modal-backdrop" id="photoModal" onclick="closeModal('photoModal')">
+  <div class="modal-box" style="text-align:center;">
+    <img id="fullPhotoImg" style="max-width:100%;max-height:75vh;border-radius:8px;" />
+  </div>
+</div>
+
+<footer>
+  Crafted by dzul art • Dedicated to Mr. Salaam • Works Offline on Handphone & PC
+</footer>
+
+<script>
+const SECURITY_PIN = "123123123";
+const STORAGE_KEY = "salaam_mosque_companion_v1";
+
+const I18N = {
+  en: {
+    appTitle: "Mosque & Home Companion — Mr. Salaam",
+    appSub: "SG ↔ BD Time • Prayer • Maintenance Log • WhatsApp & PDF Report",
+    btnPrint: "Print / PDF",
+    btnBackup: "Backup",
+    tabHome: "SG ↔ BD & Prayer",
+    tabWork: "Work Tasks",
+    tabParts: "Parts & Keys",
+    tabNotes: "My Notes",
+    liveClockTitle: "Live Time — Singapore & Bangladesh",
+    sgLabel: "SINGAPORE (SGT • UTC+8)",
+    bdLabel: "BANGLADESH (BST • UTC+6)",
+    prayerTitle: "Daily Prayer Reference",
+    thPrayer: "Prayer",
+    thSG: "Singapore",
+    thBD: "Bangladesh",
+    prayerNote: "* Reference schedule; verify exact Adhan with local mosque/MUIS timetable.",
+    islamicTitle: "Islamic Milestones & Countdown",
+    hijriNote: "* Dates follow Hijri astronomical estimates and may shift ±1 day upon moon sighting.",
+    addTaskTitle: "Log Mosque Maintenance Task",
+    lblCategory: "Work Category",
+    lblLocation: "Location / Area",
+    lblStatus: "Task Status",
+    lblPhoto: "Photo (Camera / Gallery)",
+    lblDetails: "Work Details / Remarks",
+    btnSaveTask: "+ Save Task",
+    btnPrintJobs: "Print / PDF Report",
+    taskListTitle: "Work Task List",
+    partsTitle: "Spare Parts & Cabinet Keys Stock",
+    btnAddPart: "+ Add Item",
+    notesTitle: "My Notes & Reminders",
+    notesHint: "Write supervisor contact numbers, cabinet key codes, hardware items to buy, or daily reminders. Auto-saves on your device.",
+    helpTitle: "Help Guide (?) — How to Use This App",
+    qrTitle: "Scan QR to Open on Handphone",
+    qrDesc: "Scan this QR code with your phone camera or WhatsApp scanner to open this app anytime.",
+    backupTitle: "Backup & Restore Data",
+    backupDesc: "No login ID is needed. All tasks, photos, parts, and notes are stored safely on this device. Export a backup file regularly.",
+    btnDownloadBackup: "Download Backup (.json)",
+    lblRestoreFile: "Restore from Backup File (Requires PIN)",
+    btnResetAll: "Reset All Data (Requires PIN)",
+    filterAll: "All",
+    filterNew: "New",
+    filterOut: "Outstanding",
+    filterDone: "Completed",
+    btnWhatsApp: "WhatsApp Supervisor",
+    btnMarkDone: "Mark Completed",
+    btnMarkOut: "Mark Outstanding",
+    btnDelete: "Delete"
+  },
+  bn: {
+    appTitle: "মসজিদ ও হোম সহায়ক — মিঃ সালাম",
+    appSub: "সিঙ্গাপুর ↔ বাংলাদেশ সময় • নামাজ • কাজের হিসাব • হোয়াটসঅ্যাপ ও পিডিএফ",
+    btnPrint: "প্রিন্ট / PDF",
+    btnBackup: "ব্যাকআপ",
+    tabHome: "সময় ও নামাজ",
+    tabWork: "কাজের তালিকা",
+    tabParts: "যন্ত্রাংশ ও চাবি",
+    tabNotes: "আমার নোট",
+    liveClockTitle: "সরাসরি সময় — সিঙ্গাপুর ও বাংলাদেশ",
+    sgLabel: "সিঙ্গাপুর (SGT • UTC+8)",
+    bdLabel: "বাংলাদেশ (BST • UTC+6)",
+    prayerTitle: "দৈনিক নামাজের সময়সূচী",
+    thPrayer: "ওয়াক্ত",
+    thSG: "সিঙ্গাপুর",
+    thBD: "বাংলাদেশ",
+    prayerNote: "* আনুমানিক সময়সূচী; সঠিক আযানের জন্য স্থানীয় মসজিদের সময় দেখুন।",
+    islamicTitle: "ইসলামিক দিবস ও কাউন্টডাউন",
+    hijriNote: "* চাঁদ দেখার ওপর নির্ভর করে তারিখ ১ দিন আগে বা পরে হতে পারে।",
+    addTaskTitle: "মসজিদের রক্ষণাবেক্ষণ কাজ যোগ করুন",
+    lblCategory: "কাজের ধরন",
+    lblLocation: "স্থান / এলাকা",
+    lblStatus: "কাজের অবস্থা",
+    lblPhoto: "ছবি তুলুন (ক্যামেরা / গ্যালারি)",
+    lblDetails: "কাজের বিবরণ / মন্তব্য",
+    btnSaveTask: "+ কাজ সংরক্ষণ করুন",
+    btnPrintJobs: "প্রিন্ট / PDF রিপোর্ট",
+    taskListTitle: "কাজের তালিকা",
+    partsTitle: "যন্ত্রাংশ ও আলমারির চাবির স্টক",
+    btnAddPart: "+ আইটেম যোগ করুন",
+    notesTitle: "আমার নোট ও রিমাইন্ডার",
+    notesHint: "সুপারভাইজারের নম্বর, চাবির কোড বা প্রয়োজনীয় জিনিসের তালিকা লিখে রাখুন। এটি আপনার ফোনে স্বয়ংক্রিয়ভাবে সেভ থাকবে।",
+    helpTitle: "সাহায্য গাইড (?) — অ্যাপ ব্যবহারের নিয়ম",
+    qrTitle: "মোবাইলে খুলতে QR স্ক্যান করুন",
+    qrDesc: "আপনার ফোনের ক্যামেরা বা হোয়াটসঅ্যাপ স্ক্যানার দিয়ে QR কোডটি স্ক্যান করুন।",
+    backupTitle: "ডাটা ব্যাকআপ ও রিস্টোর",
+    backupDesc: "কোনো লগইন আইডি লাগবে না। সব তথ্য আপনার ফোনে সংরক্ষিত থাকে। মাঝে মাঝে ব্যাকআপ ফাইল সেভ করে রাখুন।",
+    btnDownloadBackup: "ব্যাকআপ ডাউনলোড (.json)",
+    lblRestoreFile: "ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন (PIN প্রয়োজন)",
+    btnResetAll: "সব ডাটা মুছে ফেলুন (PIN প্রয়োজন)",
+    filterAll: "সব কাজ",
+    filterNew: "নতুন কাজ",
+    filterOut: "বাকি কাজ",
+    filterDone: "সম্পন্ন কাজ",
+    btnWhatsApp: "হোয়াটসঅ্যাপ রিপোর্ট",
+    btnMarkDone: "সম্পন্ন করুন",
+    btnMarkOut: "বাকি রাখুন",
+    btnDelete: "মুছুন"
+  }
+};
+
+let state = {
+  lang: "en",
+  theme: "green",
+  filter: "All",
+  tasks: [],
+  parts: [
+    { id: 1, name: "EXIT Light Emergency Battery", qty: 4 },
+    { id: 2, name: "LED Tube Light (4ft / 2ft)", qty: 6 },
+    { id: 3, name: "Ceiling Fan Capacitor (2.5uF)", qty: 3 },
+    { id: 4, name: "PVC Water Pipe Elbow & Seal Tape", qty: 5 },
+    { id: 5, name: "Metal Cabinet Cam Lock & Spare Key", qty: 2 }
+  ],
+  notes: ""
+};
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved) state = { ...state, ...saved };
+  } catch (e) {}
+  document.documentElement.setAttribute("data-theme", state.theme || "green");
+  document.getElementById("themeSelect").value = state.theme || "green";
+  document.getElementById("personalNotes").value = state.notes || "";
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function verifyPin() {
+  const entered = prompt("Enter Security PIN (123123123):");
+  if (entered === SECURITY_PIN) return true;
+  if (entered !== null) alert("Incorrect PIN.");
+  return false;
+}
+
+/* Language & Theme */
+function applyLanguage() {
+  const dict = I18N[state.lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+  renderHelp();
+  renderTasks();
+}
+
+document.getElementById("langToggle").addEventListener("click", () => {
+  state.lang = state.lang === "en" ? "bn" : "en";
+  saveState();
+  applyLanguage();
+});
+
+document.getElementById("themeSelect").addEventListener("change", (e) => {
+  state.theme = e.target.value;
+  document.documentElement.setAttribute("data-theme", state.theme);
+  saveState();
+});
+
+/* Tabs */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.tab).classList.add("active");
+  });
+});
+
+/* Live Clocks (SG UTC+8 & BD UTC+6) */
+function updateClocks() {
+  const now = new Date();
+  const sgStr = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Singapore", hour12: true });
+  const sgDate = now.toLocaleDateString("en-GB", { timeZone: "Asia/Singapore", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const sgHour = Number(now.toLocaleTimeString("en-GB", { timeZone: "Asia/Singapore", hour: "2-digit", hour12: false }));
+
+  const bdStr = now.toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka", hour12: true });
+  const bdDate = now.toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const bdHour = Number(now.toLocaleTimeString("en-GB", { timeZone: "Asia/Dhaka", hour: "2-digit", hour12: false }));
+
+  document.getElementById("sgTime").textContent = sgStr.toUpperCase();
+  document.getElementById("sgDate").textContent = sgDate;
+  document.getElementById("sgCallHint").textContent = (sgHour >= 7 && sgHour <= 22) ? "Active Shift / Daytime" : "Late Night";
+
+  document.getElementById("bdTime").textContent = bdStr.toUpperCase();
+  document.getElementById("bdDate").textContent = bdDate;
+  document.getElementById("bdCallHint").textContent = (bdHour >= 8 && bdHour <= 22) ? "Good Time to Call Home" : "Family Sleeping Hours";
+}
+setInterval(updateClocks, 1000);
+updateClocks();
+
+/* Prayer Reference Table */
+const BASE_PRAYERS = [
+  { name: "Fajr (ফজর)", sg: "05:45 AM", bdMin: 5 * 60 + 15 },
+  { name: "Sunrise (সূর্যোদয়)", sg: "07:02 AM", bdMin: 6 * 60 + 30 },
+  { name: "Dhuhr (যোহর)", sg: "01:08 PM", bdMin: 12 * 60 + 5 },
+  { name: "Asr (আসর)", sg: "04:30 PM", bdMin: 15 * 60 + 45 },
+  { name: "Maghrib (মাগরিব)", sg: "07:08 PM", bdMin: 17 * 60 + 30 },
+  { name: "Isha (ইশা)", sg: "08:20 PM", bdMin: 18 * 60 + 50 }
+];
+
+function formatMinutes(totalMin) {
+  let h = Math.floor(totalMin / 60);
+  let m = ((totalMin % 60) + 60) % 60;
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
+function renderPrayers() {
+  const offset = parseInt(document.getElementById("bdCitySelect").value, 10) || 0;
+  const tbody = document.getElementById("prayerTableBody");
+  tbody.innerHTML = BASE_PRAYERS.map(p => `
+    <tr>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.sg}</td>
+      <td>${formatMinutes(p.bdMin + offset)}</td>
+    </tr>
+  `).join("");
+}
+renderPrayers();
+
+/* Islamic Milestones Countdown */
+const ISLAMIC_EVENTS = [
+  { name: "Isra & Mi'raj (শবে মেরাজ)", date: "2027-01-06" },
+  { name: "Shab-e-Barat (শবে বরাত)", date: "2027-01-24" },
+  { name: "Start of Ramadan (রমজান শুরু)", date: "2027-02-08" },
+  { name: "Hari Raya Aidilfitri / Eid al-Fitr (ঈদুল ফিতর)", date: "2027-03-09" },
+  { name: "Hari Raya Haji / Eid al-Adha (ঈদুল আযহা)", date: "2027-05-16" },
+  { name: "Awal Muharram / Islamic New Year (হিজরি নববর্ষ)", date: "2027-06-06" },
+  { name: "Mawlid al-Nabi (ঈদে মিলাদুন্নবী)", date: "2027-08-15" }
+];
+
+function renderCountdowns() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const wrap = document.getElementById("countdownList");
+  wrap.innerHTML = ISLAMIC_EVENTS.map(ev => {
+    const target = new Date(ev.date + "T00:00:00");
+    const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+    const badge = diffDays > 0 ? `${diffDays} days left` : (diffDays === 0 ? "Today!" : "Passed");
+    return `
+      <div class="countdown-item">
+        <div>
+          <div style="font-weight:700;font-size:0.88rem;">${ev.name}</div>
+          <div style="font-size:0.76rem;color:var(--muted);">${ev.date}</div>
+        </div>
+        <span class="days-pill">${badge}</span>
+      </div>
+    `;
+  }).join("");
+}
+renderCountdowns();
+
+/* Image Compression Helper */
+function compressImage(file) {
+  return new Promise((resolve) => {
+    if (!file) return resolve("");
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const maxW = 640;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.65));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* Work Tasks Management */
+async function addTask() {
+  const category = document.getElementById("taskCategory").value;
+  const location = document.getElementById("taskLocation").value.trim() || "Mosque Compound";
+  const status = document.getElementById("taskStatus").value;
+  const notes = document.getElementById("taskNotes").value.trim() || "Checked and serviced";
+  const photoFile = document.getElementById("taskPhotoInput").files[0];
+
+  const photoData = await compressImage(photoFile);
+  const nowStr = new Date().toLocaleString("en-GB", { timeZone: "Asia/Singapore" });
+
+  state.tasks.unshift({
+    id: Date.now(),
+    timestamp: nowStr,
+    category,
+    location,
+    status,
+    notes,
+    photo: photoData
+  });
+
+  document.getElementById("taskLocation").value = "";
+  document.getElementById("taskNotes").value = "";
+  document.getElementById("taskPhotoInput").value = "";
+  saveState();
+  renderTasks();
+}
+
+function updateTaskStatus(id, newStatus) {
+  const t = state.tasks.find(x => x.id === id);
+  if (t) {
+    t.status = newStatus;
+    saveState();
+    renderTasks();
+  }
+}
+
+function attachPhotoToTask(id, file) {
+  if (!file) return;
+  compressImage(file).then(dataUrl => {
+    const t = state.tasks.find(x => x.id === id);
+    if (t) {
+      t.photo = dataUrl;
+      saveState();
+      renderTasks();
+    }
+  });
+}
+
+function deleteTask(id) {
+  if (!verifyPin()) return;
+  state.tasks = state.tasks.filter(x => x.id !== id);
+  saveState();
+  renderTasks();
+}
+
+function sendWhatsAppReport(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  const msg =
+    `*MOSQUE MAINTENANCE REPORT*\n` +
+    `• *Date/Time:* ${t.timestamp}\n` +
+    `• *Category:* ${t.category}\n` +
+    `• *Location:* ${t.location}\n` +
+    `• *Status:* ${t.status.toUpperCase()}\n` +
+    `• *Details:* ${t.notes}\n` +
+    `— Submitted by Mr. Salaam`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function renderTasks() {
+  const dict = I18N[state.lang];
+  const counts = {
+    All: state.tasks.length,
+    New: state.tasks.filter(t => t.status === "New").length,
+    Outstanding: state.tasks.filter(t => t.status === "Outstanding").length,
+    Completed: state.tasks.filter(t => t.status === "Completed").length
+  };
+
+  const filters = [
+    { key: "All", label: `${dict.filterAll} (${counts.All})` },
+    { key: "New", label: `${dict.filterNew} (${counts.New})` },
+    { key: "Outstanding", label: `${dict.filterOut} (${counts.Outstanding})` },
+    { key: "Completed", label: `${dict.filterDone} (${counts.Completed})` }
+  ];
+
+  document.getElementById("statusFilters").innerHTML = filters.map(f => `
+    <button class="filter-pill ${state.filter === f.key ? "active" : ""}" onclick="setFilter('${f.key}')">${f.label}</button>
+  `).join("");
+
+  const list = state.filter === "All" ? state.tasks : state.tasks.filter(t => t.status === state.filter);
+  const container = document.getElementById("taskListContainer");
+
+  if (!list.length) {
+    container.innerHTML = `<p style="color:var(--muted);font-size:0.88rem;">No tasks in this category yet.</p>`;
+    return;
+  }
+
+  container.innerHTML = list.map(t => `
+    <div class="task-card">
+      <div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
+          <span class="badge ${t.status}">${t.status}</span>
+          <strong>${t.category}</strong>
+          <span style="font-size:0.78rem;color:var(--muted);">• ${t.location}</span>
+        </div>
+        <div style="font-size:0.86rem;margin-bottom:4px;">${t.notes}</div>
+        <div style="font-size:0.75rem;color:var(--muted);">${t.timestamp}</div>
+        <div class="task-actions">
+          <button class="wa-btn" onclick="sendWhatsAppReport(${t.id})">${dict.btnWhatsApp}</button>
+          ${t.status !== "Completed" ? `<button onclick="updateTaskStatus(${t.id}, 'Completed')">${dict.btnMarkDone}</button>` : ""}
+          ${t.status !== "Outstanding" ? `<button onclick="updateTaskStatus(${t.id}, 'Outstanding')">${dict.btnMarkOut}</button>` : ""}
+          <label style="cursor:pointer;padding:6px 9px;border:1px solid var(--border);border-radius:8px;background:var(--surface);font-size:0.8rem;">
+            + Photo
+            <input type="file" accept="image/*" capture="environment" style="display:none;" onchange="attachPhotoToTask(${t.id}, this.files[0])" />
+          </label>
+          <button class="danger" onclick="deleteTask(${t.id})">${dict.btnDelete}</button>
+        </div>
+      </div>
+      <div>
+        ${t.photo ? `<img src="${t.photo}" class="task-photo" onclick="viewPhoto('${t.photo}')" alt="Task Photo" />` : `<div style="width:96px;height:96px;border:1px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:0.72rem;color:var(--muted);text-align:center;">No Photo</div>`}
+      </div>
+    </div>
+  `).join("");
+}
+
+function setFilter(f) {
+  state.filter = f;
+  renderTasks();
+}
+
+function viewPhoto(src) {
+  document.getElementById("fullPhotoImg").src = src;
+  openModal("photoModal");
+}
+
+/* Spare Parts & Keys */
+function addPart() {
+  const name = document.getElementById("newPartName").value.trim();
+  const qty = parseInt(document.getElementById("newPartQty").value, 10) || 0;
+  if (!name) return;
+  state.parts.push({ id: Date.now(), name, qty });
+  document.getElementById("newPartName").value = "";
+  saveState();
+  renderParts();
+}
+
+function changePartQty(id, delta) {
+  const p = state.parts.find(x => x.id === id);
+  if (p) {
+    p.qty = Math.max(0, p.qty + delta);
+    saveState();
+    renderParts();
+  }
+}
+
+function deletePart(id) {
+  if (!verifyPin()) return;
+  state.parts = state.parts.filter(x => x.id !== id);
+  saveState();
+  renderParts();
+}
+
+function renderParts() {
+  const wrap = document.getElementById("partsList");
+  wrap.innerHTML = state.parts.map(p => `
+    <div class="part-row ${p.qty <= 2 ? "low-stock" : ""}">
+      <div>
+        <strong>${p.name}</strong>
+        ${p.qty <= 2 ? `<span style="color:var(--danger);font-size:0.75rem;margin-left:6px;">(Low Stock)</span>` : ""}
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button onclick="changePartQty(${p.id}, -1)">-</button>
+        <strong style="min-width:28px;text-align:center;">${p.qty}</strong>
+        <button onclick="changePartQty(${p.id}, 1)">+</button>
+        <button class="danger" onclick="deletePart(${p.id})">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+renderParts();
+
+/* Auto-save Personal Notes */
+document.getElementById("personalNotes").addEventListener("input", (e) => {
+  state.notes = e.target.value;
+  saveState();
+  const badge = document.getElementById("noteSavedBadge");
+  badge.textContent = "Saving...";
+  setTimeout(() => { badge.textContent = "Saved"; }, 400);
+});
+
+/* Print / Horizontal PDF Report */
+function printReport() {
+  const nowStr = new Date().toLocaleString("en-GB", { timeZone: "Asia/Singapore" });
+  document.getElementById("printMeta").textContent = `Generated on: ${nowStr} (SGT) | Total Records: ${state.tasks.length}`;
+  document.getElementById("printTableBody").innerHTML = state.tasks.map((t, idx) => `
+    <tr>
+      <td>${idx + 1}</td>
+      <td>${t.timestamp}</td>
+      <td>${t.category}</td>
+      <td>${t.location}</td>
+      <td><strong>${t.status}</strong></td>
+      <td>${t.notes}</td>
+      <td>${t.photo ? `<img src="${t.photo}" />` : "-"}</td>
+    </tr>
+  `).join("");
+  window.print();
+}
+
+/* Backup & Restore */
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `salaam-mosque-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!verifyPin()) {
+    event.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const imported = JSON.parse(e.target.result);
+      state = { ...state, ...imported };
+      saveState();
+      loadState();
+      applyLanguage();
+      renderParts();
+      alert("Backup restored successfully!");
+      closeModal("backupModal");
+    } catch (err) {
+      alert("Invalid backup file.");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  if (!verifyPin()) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+/* Modals & QR */
+function openModal(id) {
+  if (id === "qrModal") {
+    const currentUrl = window.location.href;
+    document.getElementById("qrUrlText").textContent = currentUrl;
+    document.getElementById("qrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(currentUrl)}`;
+  }
+  document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+/* Help (?) Guide Content */
+function renderHelp() {
+  const el = document.getElementById("helpContent");
+  if (state.lang === "bn") {
+    el.innerHTML = `
+      <div class="help-step"><strong>১. সিঙ্গাপুর ও বাংলাদেশ সময়:</strong> প্রথম ট্যাবে সিঙ্গাপুর ও বাংলাদেশের লাইভ সময়, নামাজের সময় এবং ঈদ/রমজানের বাকি দিন দেখতে পাবেন।</div>
+      <div class="help-step"><strong>২. কাজের হিসাব ও ছবি:</strong> "কাজের তালিকা" ট্যাবে গিয়ে কাজের ধরন, স্থান এবং ছবি যোগ করুন। কাজ শুরু হলে <b>New</b>, যন্ত্রাংশ বাকি থাকলে <b>Outstanding</b>, এবং শেষ হলে <b>Completed</b> নির্বাচন করুন।</div>
+      <div class="help-step"><strong>৩. সুপারভাইজারকে হোয়াটসঅ্যাপ রিপোর্ট:</strong> প্রতিটি কাজের নিচে <b>হোয়াটসঅ্যাপ রিপোর্ট</b> বাটনে চাপ দিলে সুন্দর রিপোর্ট তৈরি হয়ে যাবে—সাথে তোলা ছবিটি সংযুক্ত করে পাঠিয়ে দিন।</div>
+      <div class="help-step"><strong>৪. প্রিন্ট ও PDF:</strong> উপরের <b>প্রিন্ট / PDF</b> বাটনে চাপ দিলে ল্যান্ডস্কেপ পেজে ছবিসহ রিপোর্ট প্রিন্ট বা PDF সেভ করা যাবে।</div>
+      <div class="help-step"><strong>৫. নিরাপত্তা PIN (123123123):</strong> কোনো কাজ ভুল করে মুছে ফেলা বা ব্যাকআপ রিস্টোর করার সময় পিন <b>123123123</b> দিতে হবে।</div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div class="help-step"><strong>1. SG ↔ BD Clock & Prayer:</strong> View live Singapore and Bangladesh times side-by-side so you always know if it is a good time to call family, plus daily prayer schedules and Ramadan/Eid countdowns.</div>
+      <div class="help-step"><strong>2. New, Outstanding & Completed Tasks:</strong> Log repairs (pipes, EXIT lights, fans, cabinet keys, electrical). Mark tasks as <b>New</b>, <b>Outstanding</b> (waiting for spare parts), or <b>Completed</b> once finished.</div>
+      <div class="help-step"><strong>3. Photo & WhatsApp Supervisor Report:</strong> Snap a photo of the completed work (automatically compressed to save phone storage), then tap <b>WhatsApp Supervisor</b> to send the formatted report.</div>
+      <div class="help-step"><strong>4. Print & Landscape PDF:</strong> Tap <b>Print / PDF</b> anytime to generate a clean horizontal report with photos for printing or saving as PDF.</div>
+      <div class="help-step"><strong>5. Backup & PIN Guard (123123123):</strong> No login ID required. Export a <code>.json</code> backup regularly. Deleting tasks or restoring data asks for PIN <b>123123123</b> to prevent accidental loss.</div>
+    `;
+  }
+}
+
+/* Init */
+loadState();
+applyLanguage();
+</script>
+</body>
+</html>
